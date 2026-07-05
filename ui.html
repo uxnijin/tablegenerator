@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Table Creator</title>
+  <style>
+    :root {
+      /* Fallbacks (Light theme defaults) */
+      --figma-bg: #ffffff;
+      --figma-text: #2c2c2c;
+      --figma-border: #e3e3e3;
+      --figma-border-hover: #b3b3b3;
+      --figma-bg-secondary: #f5f5f5;
+      --figma-text-secondary: #757575;
+      --figma-bg-brand: #0c8de4; /* Figma Blue */
+      --figma-text-onbrand: #ffffff;
+      --figma-bg-hover: #f0f0f0;
+      --figma-bg-selected: #e8f4fd;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        /* Fallbacks (Dark theme defaults) */
+        --figma-bg: #2c2c2c;
+        --figma-text: #ffffff;
+        --figma-border: #444444;
+        --figma-border-hover: #555555;
+        --figma-bg-secondary: #1e1e1e;
+        --figma-text-secondary: #b3b3b3;
+        --figma-bg-brand: #0c8de4;
+        --figma-text-onbrand: #ffffff;
+        --figma-bg-hover: #3c3c3c;
+        --figma-bg-selected: #1e2d3d;
+      }
+    }
+
+    /* Reset & Native Figma Styling */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      color: var(--figma-color-text, var(--figma-text));
+      font-size: 11px;
+      line-height: 1.4;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Custom Webkit Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: var(--figma-color-border, var(--figma-border));
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+    }
+
+    /* Tabs (Segmented Control style) */
+    .tabs-container {
+      padding: 12px 12px 0 12px;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+    }
+
+    .tabs-list {
+      display: flex;
+      background-color: var(--figma-color-bg-secondary, var(--figma-bg-secondary));
+      border-radius: 6px;
+      padding: 2px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 0;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--figma-color-text, var(--figma-text));
+    }
+
+    .tab-btn.active {
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      color: var(--figma-color-text, var(--figma-text));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      font-weight: 600;
+    }
+
+    /* Scrollable Area */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* Figma Panel Sections */
+    .section {
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+      border-radius: 6px;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+      margin-bottom: 2px;
+    }
+
+    /* Form Layouts */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-weight: 500;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+    }
+
+    .helper {
+      font-size: 10px;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+      opacity: 0.8;
+    }
+
+    /* Figma Inputs */
+    input[type="number"], select {
+      height: 28px;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+      border-radius: 4px;
+      color: var(--figma-color-text, var(--figma-text));
+      padding: 4px 8px;
+      font-size: 11px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+
+    input[type="number"]:focus, select:focus {
+      border-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+    }
+
+    input[type="number"]:hover, select:hover {
+      border-color: var(--figma-color-border-hover, var(--figma-border-hover));
+    }
+
+    /* Figma Sliders */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .slider-control {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 2px;
+      background-color: var(--figma-color-border, var(--figma-border));
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .slider-value {
+      font-family: monospace;
+      width: 30px;
+      text-align: right;
+      font-size: 10px;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+    }
+
+    /* Figma Switches */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+    }
+
+    .switch-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 28px;
+      height: 16px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--figma-color-border, var(--figma-border));
+      transition: background-color 0.15s;
+      border-radius: 10px;
+    }
+
+    .switch-slider:before {
+      position: absolute;
+      content: "";
+      height: 10px;
+      width: 10px;
+      left: 3px;
+      bottom: 3px;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      transition: transform 0.15s;
+      border-radius: 50%;
+    }
+
+    input:checked + .switch-slider {
+      background-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+    }
+
+    input:checked + .switch-slider:before {
+      transform: translateX(12px);
+    }
+
+    /* Native Theme Presets Selection */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .theme-card {
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+      border-radius: 4px;
+      padding: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background-color 0.15s;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .theme-card:hover {
+      background-color: var(--figma-color-bg-hover, var(--figma-bg-hover));
+    }
+
+    .theme-card.selected {
+      border-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+      background-color: var(--figma-color-bg-selected, var(--figma-bg-selected));
+    }
+
+    .theme-title {
+      font-weight: 500;
+      font-size: 11px;
+    }
+
+    .theme-colors-preview {
+      display: flex;
+      height: 8px;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 2px;
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+    }
+
+    .theme-color-bar {
+      flex: 1;
+    }
+
+    /* File Drop Zone */
+    .drop-zone {
+      border: 1px dashed var(--figma-color-border, var(--figma-border));
+      border-radius: 6px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+      background-color: var(--figma-color-bg-secondary, var(--figma-bg-secondary));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+      background-color: var(--figma-color-bg-hover, var(--figma-bg-hover));
+    }
+
+    .drop-zone svg {
+      width: 24px;
+      height: 24px;
+      stroke: var(--figma-color-icon, var(--figma-text-secondary));
+      fill: none;
+    }
+
+    .drop-zone-text {
+      font-size: 11px;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+    }
+
+    .drop-zone-text span {
+      color: var(--figma-color-text-brand, var(--figma-bg-brand));
+      font-weight: 500;
+      text-decoration: underline;
+    }
+
+    /* Loaded Data Meta */
+    .data-info-container {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .data-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--figma-color-bg-secondary, var(--figma-bg-secondary));
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+    }
+
+    .data-file-name {
+      font-weight: 600;
+      color: var(--figma-color-text, var(--figma-text));
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+      max-width: 240px;
+    }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: var(--figma-color-text-error, #ef4444);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .btn-remove:hover {
+      background-color: rgba(239, 68, 68, 0.1);
+    }
+
+    .columns-list {
+      max-height: 150px;
+      overflow-y: auto;
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+      border-radius: 4px;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+    }
+
+    .column-row {
+      display: grid;
+      grid-template-columns: 20px 1.2fr 1fr;
+      align-items: center;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--figma-color-border, var(--figma-border));
+      gap: 8px;
+    }
+
+    .column-row:last-child {
+      border-bottom: none;
+    }
+
+    .column-name-label {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .column-row select {
+      height: 22px;
+      padding: 2px 4px;
+      font-size: 10px;
+    }
+
+    /* Custom Checkbox */
+    .checkbox {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .checkbox input {
+      display: none;
+    }
+
+    .checkbox-box {
+      width: 12px;
+      height: 12px;
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .checkbox input:checked + .checkbox-box {
+      border-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+      background-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+    }
+
+    .checkbox-box::after {
+      content: "";
+      width: 2.5px;
+      height: 5px;
+      border: solid var(--figma-color-text-onbrand, var(--figma-text-onbrand));
+      border-width: 0 1px 1px 0;
+      transform: rotate(45deg);
+      opacity: 0;
+      margin-bottom: 1px;
+    }
+
+    .checkbox input:checked + .checkbox-box::after {
+      opacity: 1;
+    }
+
+    /* Preview Table */
+    .preview-container {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .preview-table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+      border-radius: 4px;
+    }
+
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+      text-align: left;
+    }
+
+    .preview-table th, .preview-table td {
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--figma-color-border, var(--figma-border));
+      white-space: nowrap;
+    }
+
+    .preview-table th {
+      background-color: var(--figma-color-bg-secondary, var(--figma-bg-secondary));
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+      font-weight: 600;
+    }
+
+    .preview-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--figma-color-border, var(--figma-border));
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      background-color: var(--figma-color-bg, var(--figma-bg));
+    }
+
+    .attribution {
+      font-size: 10px;
+      color: var(--figma-color-text-secondary, var(--figma-text-secondary));
+      text-align: center;
+      width: 100%;
+      opacity: 0.9;
+    }
+
+    .attribution a {
+      color: var(--figma-color-text-brand, var(--figma-bg-brand));
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .attribution a:hover {
+      text-decoration: underline;
+    }
+
+    .btn {
+      flex: 1;
+      height: 30px;
+      border: none;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s;
+    }
+
+    .btn-secondary {
+      background-color: var(--figma-color-bg, var(--figma-bg));
+      color: var(--figma-color-text, var(--figma-text));
+      border: 1px solid var(--figma-color-border, var(--figma-border));
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--figma-color-bg-hover, var(--figma-bg-hover));
+    }
+
+    .btn-primary {
+      background-color: var(--figma-color-bg-brand, var(--figma-bg-brand));
+      color: var(--figma-color-text-onbrand, var(--figma-text-onbrand));
+    }
+
+    .btn-primary:hover {
+      background-color: var(--figma-color-bg-brand-hover, var(--figma-bg-brand));
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tabs Navigation (Directly at top) -->
+  <div class="tabs-container">
+    <div class="tabs-list">
+      <button class="tab-btn active" id="tab-btn-blank" onclick="switchTab('blank')">Blank Table</button>
+      <button class="tab-btn" id="tab-btn-csv" onclick="switchTab('csv')">Import Data</button>
+    </div>
+  </div>
+
+  <!-- Scrollable Settings -->
+  <div class="main-content">
+    
+    <!-- Tab 1: Blank Table Config -->
+    <div class="tab-panel active" id="panel-blank">
+      <div class="section">
+        <div class="section-title">Table Size</div>
+        <div class="grid-2col">
+          <div class="form-group">
+            <label for="blank-cols">Columns</label>
+            <input type="number" id="blank-cols" value="4" min="1" max="25">
+          </div>
+          <div class="form-group">
+            <label for="blank-rows">Rows</label>
+            <input type="number" id="blank-rows" value="5" min="1" max="150">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: CSV/TSV/JSON Import Config -->
+    <div class="tab-panel" id="panel-csv">
+      <!-- File Selector -->
+      <div class="section" id="upload-card">
+        <div class="section-title">Upload Data File</div>
+        <div class="drop-zone" id="drop-zone">
+          <svg viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+          <div class="drop-zone-text">Drag & drop <span>CSV, TSV, or JSON</span> here</div>
+          <input type="file" id="file-input" accept=".csv,.tsv,.json" style="display: none;">
+        </div>
+      </div>
+
+      <!-- Loaded File Configuration Mapping -->
+      <div class="data-info-container" id="data-info-container">
+        <div class="data-meta">
+          <div class="data-file-name" id="data-file-name">filename.csv</div>
+          <button class="btn-remove" onclick="removeDataFile()">Remove</button>
+        </div>
+
+        <div class="section">
+          <div class="section-title">Columns Mapping</div>
+          <div class="columns-list" id="columns-list">
+            <!-- Dynamically populated column items -->
+          </div>
+        </div>
+
+        <!-- Mini Preview -->
+        <div class="preview-container" id="preview-container">
+          <div class="section-title">Data Preview (First 3 Rows)</div>
+          <div class="preview-table-wrapper">
+            <table class="preview-table" id="preview-table">
+              <!-- Dynamically populated preview table -->
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme Section -->
+    <div class="section">
+      <div class="section-title">Customizable Theme</div>
+      <div class="theme-grid">
+        <div class="theme-card selected" id="theme-minimal" onclick="selectTheme('minimal')">
+          <div class="theme-title">Minimal</div>
+        </div>
+        <div class="theme-card" id="theme-notion" onclick="selectTheme('notion')">
+          <div class="theme-title">Notion</div>
+        </div>
+        <div class="theme-card" id="theme-linear" onclick="selectTheme('linear')">
+          <div class="theme-title">Linear (Dark)</div>
+        </div>
+        <div class="theme-card" id="theme-material" onclick="selectTheme('material')">
+          <div class="theme-title">Material</div>
+        </div>
+        <div class="theme-card" id="theme-stripe" onclick="selectTheme('stripe')">
+          <div class="theme-title">Stripe</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Layout & Spacing Options -->
+    <div class="section">
+      <div class="section-title">Layout & Spacing</div>
+      
+      <div class="form-group">
+        <label for="opt-row-height">Row Height</label>
+        <div class="slider-row">
+          <div class="slider-control">
+            <input type="range" id="opt-row-height" min="24" max="64" value="40" oninput="updateSliderVal('opt-row-height', 'px')">
+            <span class="slider-value" id="val-opt-row-height">40px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="form-group">
+          <label for="opt-pad-horiz">Cell Padding X</label>
+          <div class="slider-control">
+            <input type="range" id="opt-pad-horiz" min="4" max="32" value="12" oninput="updateSliderVal('opt-pad-horiz', 'px')">
+            <span class="slider-value" id="val-opt-pad-horiz">12px</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="opt-pad-vert">Cell Padding Y</label>
+          <div class="slider-control">
+            <input type="range" id="opt-pad-vert" min="4" max="24" value="8" oninput="updateSliderVal('opt-pad-vert', 'px')">
+            <span class="slider-value" id="val-opt-pad-vert">8px</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="opt-radius">Border Radius</label>
+        <div class="slider-row">
+          <div class="slider-control">
+            <input type="range" id="opt-radius" min="0" max="16" value="8" oninput="updateSliderVal('opt-radius', 'px')">
+            <span class="slider-value" id="val-opt-radius">8px</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Style Options -->
+    <div class="section">
+      <div class="section-title">Styling Details</div>
+      
+      <div class="switch-row">
+        <div class="switch-info">
+          <label>Zebra Striping</label>
+          <span class="helper">Alternate row background colors</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-zebra" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-info">
+          <label>Header Fill Background</label>
+          <span class="helper">Use distinct background for headers</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-header-fill" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-info">
+          <label>Outer Border</label>
+          <span class="helper">Draw border around entire table</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-border-outer" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-info">
+          <label>Horizontal Dividers</label>
+          <span class="helper">Draw borders between rows</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-border-horiz" checked>
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="switch-row">
+        <div class="switch-info">
+          <label>Vertical Dividers</label>
+          <span class="helper">Draw borders between columns</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="opt-border-vert">
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer Actions -->
+  <div class="footer">
+    <div style="display: flex; gap: 6px; width: 100%;">
+      <button class="btn btn-secondary" onclick="cancel()">Cancel</button>
+      <button class="btn btn-primary" onclick="generateTable()">Generate Table</button>
+    </div>
+    <div class="attribution">
+      designed and built by <a href="https://nijin.site" target="_blank">Nijin</a>
+    </div>
+  </div>
+
+  <script>
+    let activeTab = 'blank';
+    let selectedTheme = 'minimal';
+    let parsedData = null; // { fileName, headers, rows, detectedTypes }
+
+    // Update Slider Values
+    function updateSliderVal(id, suffix) {
+      const val = document.getElementById(id).value;
+      document.getElementById('val-' + id).innerText = val + suffix;
+    }
+
+    // Switch Tabs
+    function switchTab(tab) {
+      activeTab = tab;
+      document.getElementById('tab-btn-blank').classList.toggle('active', tab === 'blank');
+      document.getElementById('tab-btn-csv').classList.toggle('active', tab === 'csv');
+      document.getElementById('panel-blank').classList.toggle('active', tab === 'blank');
+      document.getElementById('panel-csv').classList.toggle('active', tab === 'csv');
+    }
+
+    // Select Theme
+    function selectTheme(theme) {
+      selectedTheme = theme;
+      ['minimal', 'notion', 'linear', 'material', 'stripe'].forEach(t => {
+        document.getElementById('theme-' + t).classList.toggle('selected', t === theme);
+      });
+    }
+
+    // File Drop Zone Setup
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+
+    dropZone.onclick = () => fileInput.click();
+    dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+    dropZone.ondragleave = () => { dropZone.classList.remove('dragover'); };
+    dropZone.ondrop = (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+    };
+    fileInput.onchange = (e) => {
+      if (e.target.files.length > 0) handleFile(e.target.files[0]);
+    };
+
+    // Delimited Text Parser (CSV/TSV)
+    function parseDelimitedText(text, delimiter) {
+      let lines = [];
+      let row = [""];
+      let insideQuote = false;
+      for (let i = 0; i < text.length; i++) {
+        let char = text[i];
+        let nextChar = text[i+1];
+        if (char === '"') {
+          if (insideQuote && nextChar === '"') {
+            row[row.length - 1] += '"';
+            i++;
+          } else {
+            insideQuote = !insideQuote;
+          }
+        } else if (char === delimiter && !insideQuote) {
+          row.push("");
+        } else if ((char === '\r' || char === '\n') && !insideQuote) {
+          if (char === '\r' && nextChar === '\n') i++;
+          lines.push(row);
+          row = [""];
+        } else {
+          row[row.length - 1] += char;
+        }
+      }
+      if (row.length > 1 || row[0] !== "") lines.push(row);
+      return lines.filter(r => r.length > 0 && r.some(cell => cell.trim() !== ""));
+    }
+
+    // Dynamic type detection logic
+    function detectType(values) {
+      if (values.length === 0) return 'text';
+      let numberCount = 0, currencyCount = 0, emailCount = 0, urlCount = 0, dateCount = 0, nonEmptyCount = 0;
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/i;
+      const urlRegex = /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+\.[a-zA-Z]{2,}(\/\S*)?$/i;
+      const currencyRegex = /^[\$\u20AC\u00A3\u00A5\u20BD\u20A9]\s*-?[\d,]+(?:\.\d+)?|-?[\d,]+(?:\.\d+)?\s*[\$\u20AC\u00A3\u00A5\u20BD\u20A9]$/;
+      const numberRegex = /^-?[\d,]+(?:\.\d+)?$/;
+      const dateRegex = /^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}$|^\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}$|^[a-zA-Z]{3,9}\s+\d{1,2},?\s+\d{4}$/;
+
+      const uniqueVals = new Set();
+      for (let val of values) {
+        val = val.trim();
+        if (!val) continue;
+        nonEmptyCount++;
+        uniqueVals.add(val.toLowerCase());
+        
+        if (numberRegex.test(val)) numberCount++;
+        if (currencyRegex.test(val)) currencyCount++;
+        if (emailRegex.test(val)) emailCount++;
+        if (urlRegex.test(val)) urlCount++;
+        if (dateRegex.test(val)) dateCount++;
+      }
+      
+      if (nonEmptyCount === 0) return 'text';
+      
+      const isStatusKeywords = values.some(val => {
+        const v = val.toLowerCase().trim();
+        return ['done', 'todo', 'progress', 'pending', 'active', 'inactive', 'failed', 'success', 'complete', 'completed', 'approved', 'rejected', 'canceled'].includes(v);
+      });
+      
+      if (uniqueVals.size > 0 && uniqueVals.size <= Math.max(3, nonEmptyCount * 0.35) && isStatusKeywords) {
+        return 'status';
+      }
+      
+      if (emailCount / nonEmptyCount > 0.7) return 'email';
+      if (urlCount / nonEmptyCount > 0.7) return 'url';
+      if (currencyCount / nonEmptyCount > 0.7) return 'currency';
+      if (numberCount / nonEmptyCount > 0.7) return 'number';
+      if (dateCount / nonEmptyCount > 0.7) return 'date';
+      
+      if (uniqueVals.size > 1 && uniqueVals.size <= 4 && values.length >= 5) {
+        let totalLen = 0;
+        uniqueVals.forEach(v => totalLen += v.length);
+        if (totalLen / uniqueVals.size < 15) return 'status';
+      }
+
+      return 'text';
+    }
+
+    // Process file (CSV, TSV, or JSON)
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        let headers = [];
+        let dataRows = [];
+
+        if (file.name.endsWith('.json')) {
+          try {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) {
+              if (parsed.length === 0) throw new Error("JSON array is empty");
+              headers = Object.keys(parsed[0]);
+              dataRows = parsed.map(obj => headers.map(h => obj[h] !== undefined ? String(obj[h]) : ''));
+            } else if (parsed.headers && Array.isArray(parsed.data)) {
+              headers = parsed.headers.map(h => String(h));
+              dataRows = parsed.data.map(row => row.map(val => String(val)));
+            } else {
+              throw new Error("Invalid structure. Upload an array of objects or an object with 'headers' and 'data'.");
+            }
+          } catch (err) {
+            alert("Error parsing JSON: " + err.message);
+            return;
+          }
+        } else {
+          // CSV or TSV
+          const delimiter = file.name.endsWith('.tsv') ? '\t' : ',';
+          const rows = parseDelimitedText(text, delimiter);
+          if (rows.length === 0) {
+            alert('Delimited data file is empty.');
+            return;
+          }
+          headers = rows[0].map(h => h.trim());
+          dataRows = rows.slice(1);
+        }
+
+        // Detect Types
+        const detectedTypes = [];
+        for (let colIdx = 0; colIdx < headers.length; colIdx++) {
+          const colValues = dataRows.map(row => row[colIdx] || '');
+          detectedTypes.push(detectType(colValues));
+        }
+
+        parsedData = {
+          fileName: file.name,
+          headers: headers,
+          rows: dataRows,
+          detectedTypes: detectedTypes
+        };
+
+        renderDataConfig();
+      };
+      reader.readAsText(file);
+    }
+
+    function removeDataFile() {
+      parsedData = null;
+      document.getElementById('upload-card').style.display = 'flex';
+      document.getElementById('data-info-container').style.display = 'none';
+      document.getElementById('preview-container').style.display = 'none';
+    }
+
+    function renderDataConfig() {
+      if (!parsedData) return;
+
+      document.getElementById('upload-card').style.display = 'none';
+      document.getElementById('data-file-name').innerText = parsedData.fileName;
+      document.getElementById('data-info-container').style.display = 'flex';
+
+      const columnsList = document.getElementById('columns-list');
+      columnsList.innerHTML = '';
+
+      parsedData.headers.forEach((header, idx) => {
+        const detected = parsedData.detectedTypes[idx];
+        const row = document.createElement('div');
+        row.className = 'column-row';
+        row.innerHTML = `
+          <label class="checkbox">
+            <input type="checkbox" id="col-check-${idx}" checked onchange="updatePreview()">
+            <span class="checkbox-box"></span>
+          </label>
+          <span class="column-name-label" title="${header}">${header}</span>
+          <select id="col-type-${idx}" onchange="updatePreview()">
+            <option value="text" ${detected === 'text' ? 'selected' : ''}>Text</option>
+            <option value="number" ${detected === 'number' ? 'selected' : ''}>Number</option>
+            <option value="currency" ${detected === 'currency' ? 'selected' : ''}>Currency</option>
+            <option value="date" ${detected === 'date' ? 'selected' : ''}>Date</option>
+            <option value="email" ${detected === 'email' ? 'selected' : ''}>Email</option>
+            <option value="status" ${detected === 'status' ? 'selected' : ''}>Status</option>
+            <option value="url" ${detected === 'url' ? 'selected' : ''}>URL</option>
+          </select>
+        `;
+        columnsList.appendChild(row);
+      });
+
+      updatePreview();
+    }
+
+    function updatePreview() {
+      if (!parsedData) return;
+      const previewContainer = document.getElementById('preview-container');
+      const previewTable = document.getElementById('preview-table');
+      previewContainer.style.display = 'flex';
+
+      const activeColumns = [];
+      parsedData.headers.forEach((header, idx) => {
+        const check = document.getElementById(`col-check-${idx}`);
+        if (check && check.checked) {
+          activeColumns.push({
+            idx: idx,
+            header: header,
+            type: document.getElementById(`col-type-${idx}`).value
+          });
+        }
+      });
+
+      if (activeColumns.length === 0) {
+        previewTable.innerHTML = '<tr><td style="color: #ef4444; text-align: center; padding: 12px;">Check at least one column to preview</td></tr>';
+        return;
+      }
+
+      let html = '<thead><tr>';
+      activeColumns.forEach(col => { html += `<th>${col.header}</th>`; });
+      html += '</tr></thead><tbody>';
+
+      const rowsToPreview = parsedData.rows.slice(0, 3);
+      rowsToPreview.forEach(row => {
+        html += '<tr>';
+        activeColumns.forEach(col => {
+          const val = row[col.idx] || '';
+          html += `<td>${val}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      previewTable.innerHTML = html;
+    }
+
+    // Cancel action
+    function cancel() {
+      parent.postMessage({ pluginMessage: { type: 'cancel' } }, '*');
+    }
+
+    // Generate Table
+    function generateTable() {
+      const options = {
+        theme: selectedTheme,
+        rowHeight: parseInt(document.getElementById('opt-row-height').value, 10),
+        paddingX: parseInt(document.getElementById('opt-pad-horiz').value, 10),
+        paddingY: parseInt(document.getElementById('opt-pad-vert').value, 10),
+        borderRadius: parseInt(document.getElementById('opt-radius').value, 10),
+        zebra: document.getElementById('opt-zebra').checked,
+        headerFill: document.getElementById('opt-header-fill').checked,
+        borderOuter: document.getElementById('opt-border-outer').checked,
+        borderHoriz: document.getElementById('opt-border-horiz').checked,
+        borderVert: document.getElementById('opt-border-vert').checked,
+      };
+
+      if (activeTab === 'blank') {
+        const cols = parseInt(document.getElementById('blank-cols').value, 10);
+        const rows = parseInt(document.getElementById('blank-rows').value, 10);
+        const headers = [];
+        for (let i = 1; i <= cols; i++) headers.push('Column ' + i);
+
+        const data = [];
+        for (let r = 1; r <= rows; r++) {
+          const row = [];
+          for (let c = 1; c <= cols; c++) row.push('');
+          data.push(row);
+        }
+
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'generate-table', 
+            headers: headers, 
+            data: data, 
+            columnTypes: headers.map(() => 'text'),
+            options: options 
+          } 
+        }, '*');
+      } else {
+        if (!parsedData) {
+          alert('Upload a data file first.');
+          return;
+        }
+
+        const headers = [];
+        const columnTypes = [];
+        const colIndices = [];
+
+        parsedData.headers.forEach((header, idx) => {
+          const check = document.getElementById(`col-check-${idx}`);
+          if (check && check.checked) {
+            headers.push(header);
+            columnTypes.push(document.getElementById(`col-type-${idx}`).value);
+            colIndices.push(idx);
+          }
+        });
+
+        if (headers.length === 0) {
+          alert('Check at least one column.');
+          return;
+        }
+
+        const data = parsedData.rows.map(row => colIndices.map(idx => row[idx] || ''));
+
+        parent.postMessage({ 
+          pluginMessage: { 
+            type: 'generate-table', 
+            headers: headers, 
+            data: data, 
+            columnTypes: columnTypes,
+            options: options 
+          } 
+        }, '*');
+      }
+    }
+  </script>
+</body>
+</html>
